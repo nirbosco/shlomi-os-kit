@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shlomi-OS — מדריך ההתקנה וההקמה</title>
+<style>
+  :root{
+    --ink:#16252e; --ink-soft:#42596a; --paper:#f9f7f1; --card:#ffffff;
+    --accent:#1f7a8c; --accent-soft:#e0eff1; --warn-bg:#fdf3e3; --warn-edge:#d9a13c;
+    --line:#e5e0d4; --code-bg:#16252e; --code-ink:#e8eef4; --done:#1f7a8c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:-apple-system,"Segoe UI","Heebo",Arial,sans-serif; background:var(--paper); color:var(--ink); line-height:1.8}
+  .wrap{max-width:840px; margin:0 auto; padding:0 24px}
+
+  header.hero{background:linear-gradient(160deg,#123a44 0%,#1f7a8c 65%,#2f9aa6 100%); color:#fff; padding:70px 0 56px; text-align:center}
+  .hero .kicker{display:inline-block; background:rgba(255,255,255,.14); border-radius:999px; padding:4px 18px; font-size:.9rem; margin-bottom:18px}
+  .hero h1{font-size:2.6rem; line-height:1.2; margin-bottom:14px}
+  .hero p.sub{font-size:1.15rem; opacity:.93; max-width:600px; margin:0 auto 28px}
+  .hero .meta{display:flex; gap:26px; justify-content:center; flex-wrap:wrap; font-size:.95rem; opacity:.9; margin-bottom:32px}
+  .btn{display:inline-block; background:#fff; color:var(--accent); font-weight:700; font-size:1.1rem; padding:14px 36px; border-radius:12px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,.18); transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .hero small{display:block; margin-top:12px; opacity:.75}
+
+  section{padding:50px 0}
+  section h2{font-size:1.7rem; margin-bottom:8px}
+  section p.lead{color:var(--ink-soft); margin-bottom:24px; max-width:660px}
+  .divider{border:none; border-top:1px solid var(--line)}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px 28px; margin-bottom:18px}
+  .warn{background:var(--warn-bg); border-right:5px solid var(--warn-edge); border-radius:10px; padding:14px 20px; margin:14px 0}
+  .note{background:var(--accent-soft); border-right:5px solid var(--accent); border-radius:10px; padding:14px 20px; margin:14px 0}
+  .success{color:var(--done); font-weight:600; margin-top:10px}
+
+  .step{display:flex; gap:20px; margin-bottom:18px}
+  .step .num{flex:0 0 46px; height:46px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:1.25rem; display:flex; align-items:center; justify-content:center; margin-top:4px}
+  .step .body{flex:1}
+  .step h3{font-size:1.25rem; margin-bottom:6px}
+  .step .time{font-size:.85rem; color:var(--accent); font-weight:700; margin-right:8px; white-space:nowrap}
+
+  pre{background:var(--code-bg); color:var(--code-ink); border-radius:10px; padding:14px 18px; direction:ltr; text-align:left; overflow-x:auto; font-size:.92rem; margin:12px 0; font-family:"SF Mono",Consolas,monospace}
+  code.inline{background:#eee8da; border-radius:5px; padding:1px 7px; font-size:.92em; font-family:"SF Mono",Consolas,monospace; direction:ltr; unicode-bidi:embed}
+  .prompt{background:#fff; border:2px dashed var(--accent); border-radius:10px; padding:13px 18px; font-weight:600; margin:12px 0}
+  .prompt::before{content:"✏️ כותבים בשיחה:"; display:block; font-size:.8rem; color:var(--accent); font-weight:700; margin-bottom:4px}
+  .path{background:#eee8da; border-radius:8px; padding:10px 16px; font-weight:600; margin:10px 0; font-size:.95rem}
+
+  .os{display:flex; gap:10px; margin:10px 0 4px}
+  .os button{border:1px solid var(--line); background:#fff; border-radius:8px 8px 0 0; padding:8px 22px; font-size:1rem; cursor:pointer; font-family:inherit}
+  .os button.on{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700}
+  .ospane{display:none; border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:16px 20px; background:#fff}
+  .ospane.on{display:block}
+
+  ul.plain{list-style:none}
+  ul.plain li{padding:8px 0; border-bottom:1px dashed var(--line)}
+  ul.plain li:last-child{border-bottom:none}
+  ol.sub{margin:8px 24px 8px 0; padding-right:8px}
+  ol.sub li{margin-bottom:8px}
+
+  .check{display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px dashed var(--line); cursor:pointer}
+  .check:last-child{border-bottom:none}
+  .check input{width:21px; height:21px; margin-top:5px; accent-color:var(--done); cursor:pointer}
+  .check.done span{color:var(--ink-soft); text-decoration:line-through}
+  .progress{height:10px; background:#e9e4d8; border-radius:999px; overflow:hidden; margin:6px 0 18px}
+  .progress div{height:100%; width:0; background:var(--done); transition:width .3s}
+
+  table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  th,td{padding:12px 16px; text-align:right; border-bottom:1px solid var(--line); font-size:.97rem}
+  th{background:var(--accent-soft); font-weight:700}
+  tr:last-child td{border-bottom:none}
+
+  .teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:8px}
+  .team{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .team h4{color:var(--accent); margin-bottom:4px; font-size:1.05rem}
+  .team p{font-size:.9rem; color:var(--ink-soft)}
+  .team .new{display:inline-block; background:var(--accent-soft); color:var(--accent); font-size:.72rem; font-weight:700; border-radius:999px; padding:1px 9px; margin-top:8px}
+
+  details{background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:10px}
+  details summary{padding:14px 18px; font-weight:700; cursor:pointer; list-style:none}
+  details summary::before{content:"+"; margin-left:10px; color:var(--accent); font-weight:800}
+  details[open] summary::before{content:"–"}
+  details .inner{padding:0 18px 16px; color:var(--ink-soft)}
+
+  footer{background:var(--ink); color:#cdd8e2; padding:36px 0; text-align:center; font-size:.95rem}
+  footer .v{opacity:.65; display:block; margin-top:8px; font-size:.85rem}
+  @media (max-width:560px){ .hero h1{font-size:2rem} th,td{padding:9px 10px; font-size:.88rem} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">חינוך עושה מקום · מחלקת החינוך, מועצה מקומית שלומי</span>
+    <h1>Shlomi-OS</h1>
+    <p class="sub">צוות של 23 סוכני AI שמכיר את מחלקת החינוך בשלומי, כותב בקול של "חינוך עושה מקום", ולומד אתכם מפרויקט לפרויקט. מהמכתב להורים ועד ההגשה לקרן.</p>
+    <div class="meta">
+      <span>ההתקנה: כ-20 דקות</span>
+      <span>ההקמה: כחצי שעה (המערכת כבר מלאה)</span>
+      <span>מק וּווינדוס</span>
+    </div>
+    <a class="btn" href="Shlomi-OS-starter.zip" download>הורדת המערכת (ZIP)</a>
+    <small>קובץ אחד, פחות מ-1MB. כל המערכת בנויה מקבצי טקסט שאפשר לפתוח ולקרוא.</small>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>איך זה עובד</h2>
+    <p class="lead">Shlomi-OS היא תיקייה של קבצים: סוכנים, מסלולי עבודה וזיכרון של המחלקה. מפעילים אותה עם שני כלים: <strong>אובסידיאן</strong>, תוכנת מחברות חינמית שבה רואים את הקבצים, ו-<strong>Claude Code</strong>, שמריץ את הסוכנים. מתקינים את שניהם, פותחים שיחה אחת, ומשם המערכת מובילה.</p>
+    <div class="note">
+      <strong>מה שונה כאן:</strong> בניגוד לערכה ריקה, Shlomi-OS מגיעה <strong>כבר מכירה את שלומי</strong> — המשימה, הקול, הקהלים, המילון של "חינוך עושה מקום" והזיכרון של המחלקה כבר מלאים בפנים. ההקמה כאן היא בעיקר חידוד, לא מילוי מאפס.
+    </div>
+    <div class="note">
+      <strong>חשוב לדעת:</strong> קלוד רואה אך ורק את תיקיית Shlomi-OS, ורק כשפותחים שיחה מתוכה. שאר המחשב נשאר מחוץ לתמונה, והקבצים נשארים אצלכם, על המחשב שלכם.
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>הצוות שמחכה לכם בפנים</h2>
+    <p class="lead">23 סוכנים בשישה צוותים, וחמישה מסלולי עבודה. שלושה מהסוכנים נבנו במיוחד לרשות מקומית על קו הגבול.</p>
+    <div class="teams">
+      <div class="team"><h4>מטה</h4><p>אדם (ראש המטה), שער האיכות, מדריך המערכת. ניתוב, בקרת איכות וניהול השיטה.</p></div>
+      <div class="team"><h4>חשיבה והכרעה</h4><p>חוקר, פרקליט השטן, מגבש ההכרעה, מנתח. מחקר, ביקורת ובריפי החלטה.</p></div>
+      <div class="team"><h4>אסטרטגיה, מדיניות ומשאבים</h4><p>אסטרטג, איש מדיניות, מומחה מכרזים וקרנות, וכלכלן תקציב.<span class="new">+ סוכן חדש: תקציב ומשאבים</span></p></div>
+      <div class="team"><h4>פדגוגיה, הערכה וחוסן</h4><p>פדגוג, פילוסוף חינוכי, מומחה הערכה, מומחה אקדמי, ויועץ חוסן ורווחה.<span class="new">+ סוכן חדש: חוסן ורווחה רגשית</span></p></div>
+      <div class="team"><h4>תוכן, קהילה וסושיאל</h4><p>כותב, קריאייטיב, מעצב גרפי, מומחה סושיאל, ורכז קהילה והורים.<span class="new">+ סוכן חדש: קהילה והורים</span></p></div>
+      <div class="team"><h4>מוצר ותכנות</h4><p>מפתח ומעצב מוצר. אתרים, פורטל הורים וכלים דיגיטליים.</p></div>
+    </div>
+    <table style="margin-top:18px">
+      <tr><th>המסלול</th><th>למה הוא טוב</th></tr>
+      <tr><td>מסלול מהיר</td><td>תוצר קטן בשיחה אחת: הודעת וואטסאפ, מייל, סיכום ישיבה</td></tr>
+      <tr><td>מסלול עומק</td><td>תוצר שמשפיע: נייר מדיניות, סדנה, מכתב מורכב, קמפיין</td></tr>
+      <tr><td>מסלול מוצר</td><td>אתר, פורטל הורים, כלי דיגיטלי</td></tr>
+      <tr><td>מסלול קרנות</td><td>הגשה לקול קורא מקצה לקצה, מנוהל דרך המייל</td></tr>
+    </table>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>לפני שמתחילים</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><strong>מחשב:</strong> מק או ווינדוס עדכניים. במחשב של המועצה עם הגבלות התקנה, דברו קודם עם מי שאחראי על המחשוב ברשות.</li>
+        <li><strong>חשבון קלוד:</strong> נדרש חשבון בתשלום או הזמנה לחשבון של המחלקה. קיבלתם הזמנה במייל? אשרו אותה לפני ההתקנה, ושימו לב באיזה מייל השתמשתם.</li>
+        <li><strong>מיקום התיקייה:</strong> אל תשמרו את המערכת בתיקייה שמסונכרנת לענן (כמו OneDrive או Google Drive של העבודה). הסנכרון נועל קבצים באמצע עבודה ומשבש אותה. תיקיית Documents שעל המחשב עצמו היא מקום טוב.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>ההתקנה</h2>
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body card">
+        <h3>מתקינים את אובסידיאן <span class="time">כ-5 דקות</span></h3>
+        <p>נכנסים אל <a href="https://obsidian.md" target="_blank">obsidian.md</a>, לוחצים על Download ומתקינים כמו כל תוכנה. אובסידיאן חינמית לחלוטין.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body card">
+        <h3>פותחים את המערכת <span class="time">כ-3 דקות</span></h3>
+        <ol class="sub">
+          <li>מחלצים את הקובץ שהורדתם: במק לוחצים עליו לחיצה כפולה; בווינדוס לוחצים עליו עם הכפתור הימני ובוחרים Extract All.</li>
+          <li>מעבירים את תיקיית <code class="inline">Shlomi-OS</code> שנוצרה אל תיקיית Documents.</li>
+          <li>פותחים את אובסידיאן, בוחרים <strong>Open folder as vault</strong>, ומסמנים את תיקיית <code class="inline">Shlomi-OS</code> עצמה.</li>
+        </ol>
+        <p class="success">✔ סימן שהצליח: בצד המסך מופיעה רשימת קבצים, וביניהם START-HERE.</p>
+        <div class="warn"><strong>תקלה נפוצה:</strong> לפעמים החילוץ יוצר תיקייה בתוך תיקייה. אם אתם לא רואים את START-HERE, כנסו פנימה עוד רמה, וגררו את התיקייה הפנימית החוצה אל Documents.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body card">
+        <h3>מתקינים את Claude Code <span class="time">כ-7 דקות</span></h3>
+        <p>הדרך הפשוטה: מורידים את היישום מ-<a href="https://claude.com/claude-code" target="_blank">claude.com/claude-code</a>, מתקינים, ומתחברים עם חשבון הקלוד שלכם (אותו מייל של ההזמנה).</p>
+        <p style="margin-top:8px">מי שמעדיף לעבוד מהטרמינל יכול גם כך:</p>
+        <div class="os">
+          <button class="on" data-os="mac" onclick="setOS('mac')">מק</button>
+          <button data-os="win" onclick="setOS('win')">ווינדוס</button>
+        </div>
+        <div class="ospane on" id="pane-mac">
+          <p>פותחים את היישום Terminal, מדביקים ומאשרים:</p>
+          <pre>curl -fsSL https://claude.ai/install.sh | bash</pre>
+          <p>בסיום סוגרים את הטרמינל, פותחים אותו מחדש, מקלידים <code class="inline">claude</code> ומתחברים דרך הדפדפן.</p>
+        </div>
+        <div class="ospane" id="pane-win">
+          <p>פותחים PowerShell, מדביקים ומאשרים:</p>
+          <pre>irm https://claude.ai/install.ps1 | iex</pre>
+          <p>בסיום סוגרים את החלון, פותחים אותו מחדש, מקלידים <code class="inline">claude</code> ומתחברים דרך הדפדפן.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body card">
+        <h3>שיחת היכרות ראשונה <span class="time">כ-3 דקות</span></h3>
+        <p>ב-Claude Code פותחים את תיקיית Shlomi-OS (ביישום: File ואז Open Folder; בטרמינל: נכנסים לתיקייה ומקלידים <code class="inline">claude</code>), וכותבים:</p>
+        <div class="prompt">אדם, מה הסטטוס?</div>
+        <p class="success">✔ סימן שהצליח: מתקבלת תשובה שמזהה את המערכת ואת מחלקת החינוך בשלומי, ומדווחת שהמערכת מלאה ומוכנה. זה אומר שהכול מחובר.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body card">
+        <h3>כלי פיתוח: Git ו-Node.js <span class="time">כ-7 דקות</span></h3>
+        <div class="warn" style="margin-top:4px"><strong>למי זה נחוץ:</strong> חובה למי שבונה אתרים, פורטל הורים וכלים דיגיטליים (צוות מוצר ותכנות), ולמי שמקבל עדכוני מערכת דרך Git. עוסקים בתוכן בלבד? דלגו, ותחזרו לכאן אם תצטרכו.</div>
+        <div class="os">
+          <button class="on" data-os2="mac" onclick="setOS2('mac')">מק</button>
+          <button data-os2="win" onclick="setOS2('win')">ווינדוס</button>
+        </div>
+        <div class="ospane on" id="pane2-mac">
+          <p><strong>Git:</strong> פותחים Terminal ומדביקים את השורה הבאה. אם קופץ חלון התקנה, מאשרים וממתינים לסיום:</p>
+          <pre>xcode-select --install</pre>
+          <p><strong>Node.js:</strong> מורידים את גרסת ה-LTS מ-<a href="https://nodejs.org" target="_blank">nodejs.org</a> ומתקינים כמו כל תוכנה.</p>
+        </div>
+        <div class="ospane" id="pane2-win">
+          <p><strong>Git:</strong> מורידים מ-<a href="https://git-scm.com/download/win" target="_blank">git-scm.com</a> ומתקינים. אפשר לאשר את כל ברירות המחדל ופשוט ללחוץ "הבא" עד הסוף.</p>
+          <p><strong>Node.js:</strong> מורידים את גרסת ה-LTS מ-<a href="https://nodejs.org" target="_blank">nodejs.org</a> ומתקינים.</p>
+        </div>
+        <p style="margin-top:10px"><strong>בודקים שהצליח:</strong> סוגרים את הטרמינל, פותחים אותו מחדש ומריצים:</p>
+        <pre>git --version
+node --version</pre>
+        <p class="success">✔ שתי שורות עם מספרי גרסה (Node בגרסה 20 ומעלה) = הכול מותקן.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:4px">רגע לפני ההקמה: הכול במקום?</h3>
+      <div class="progress"><div id="bar"></div></div>
+      <label class="check"><input type="checkbox" data-k="c1"><span>אובסידיאן פתוחה ואני רואה את קבצי המערכת, ובהם START-HERE</span></label>
+      <label class="check"><input type="checkbox" data-k="c2"><span>אין תיקייה בתוך תיקייה</span></label>
+      <label class="check"><input type="checkbox" data-k="c3"><span>Claude Code מותקן ומחובר לחשבון</span></label>
+      <label class="check"><input type="checkbox" data-k="c4"><span>שיחת ההיכרות זיהתה את המערכת ואת מחלקת החינוך בשלומי</span></label>
+      <label class="check"><input type="checkbox" data-k="c5"><span>(לצוות מוצר בלבד) Git ו-Node מותקנים ומחזירים מספרי גרסה</span></label>
+      <p id="ready" style="display:none" class="success">הכול ירוק. אפשר לעבור להקמה. 👇</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>ההקמה: מחדדים ומתחילים לעבוד</h2>
+    <p class="lead">המערכת כבר מכירה את שלומי, אז ההקמה כאן קצרה. בעיקר מחדדים את הקול ועושים ריצה ראשונה. הכול קורה בשיחה: אדם, ראש המטה, שואל, אתם עונים בשפה חופשית, והוא כותב לקבצים. אפשר להפסיק באמצע ולחזור, כי הכול נשמר.</p>
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body card">
+        <h3>בודקים שהמערכת חיה <span class="time">דקה</span></h3>
+        <div class="prompt">אדם, מה הסטטוס?</div>
+        <p>אדם יזהה שהמשימה, הקול והקהלים כבר מלאים, ויראה לכם מאיפה אפשר להתחיל. אם תרצו להבין את המבנה לעומק, כתבו: "מדריך המערכת, תסביר לי איך Shlomi-OS עובדת".</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body card">
+        <h3>מחדדים את הקול <span class="time">כ-30 דקות · מומלץ מאוד</span></h3>
+        <p>הקול של "חינוך עושה מקום" כבר מנוסח בפנים, מתוך הסמפלים שלכם. כדי לחדד עוד, אספו 2 עד 4 טקסטים שאתם גאים בהם: מכתב הנהלה שעבד, מסר חג של יוחאי, נייר עמדה שפתח דלת.</p>
+        <ol class="sub">
+          <li>פתחו במחשב את תיקיית המערכת ולכו אל:</li>
+        </ol>
+        <div class="path">Shlomi-OS ← local ← brain ← voice-samples</div>
+        <ol class="sub" start="2">
+          <li>גררו את הקבצים פנימה.</li>
+          <li>חזרו לשיחה וכתבו:</li>
+        </ol>
+        <div class="prompt">אדם, תחלץ את הקול שלי מהקבצים שבתיקיית voice-samples</div>
+        <p>המערכת תעדכן את תעודת הקול. <strong>עברו עליה ותקנו ביד.</strong> מה שתאשרו ילווה כל טקסט שהמערכת תכתוב.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body card">
+        <h3>סיבוב ניסיון <span class="time">כ-10 דקות</span></h3>
+        <div class="prompt">מסלול מהיר: הודעת וואטסאפ לצוותים על [משהו אמיתי שקרה השבוע]</div>
+        <p>תוך דקות תחזור הודעה מוכנה שעברה בדיקת איכות, בקול של מכתבי ההנהלה. לא נשמע כמוכם? כתבו בדיוק מה צורם ("חסר פה זוגות מגדריים", "זה גבוה מדי") והמערכת תעדכן את תעודת הקול. אחרי סבב או שניים זה מתייצב.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body card">
+        <h3>ומכאן: עבודה אמיתית</h3>
+        <p>קחו פרויקט אחד אמיתי מהשולחן (נייר מדיניות, סדנה לצוותים, קמפיין קהילתי, או הגשה לקול קורא) והריצו אותו במסלול המתאים. אדם ילווה אתכם שלב-שלב, ובסוף תגידו לו "סגור את הלופ": הוא ישאל מה למדנו ויכתוב את זה לזיכרון. מאותו רגע המערכת רק משתפרת.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>פקודות לכל יום</h2>
+    <table>
+      <tr><th>כותבים</th><th>מה מתקבל</th></tr>
+      <tr><td>"אדם, מה הסטטוס?"</td><td>תמונת מצב של כל הפרויקטים והצעד הבא בכל אחד</td></tr>
+      <tr><td>"מסלול מהיר: [בקשה]"</td><td>תוצר קטן בשיחה אחת, כולל בדיקת איכות</td></tr>
+      <tr><td>"תתחיל בריף ל[פרויקט]"</td><td>פתיחת פרויקט גדול בראיון מסודר</td></tr>
+      <tr><td>"תפעיל את מסלול הקרנות על [קול קורא]"</td><td>הגשה לקרן מקצה לקצה, מנוהלת דרך המייל</td></tr>
+    </table>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-bottom:6px">וששת כללי הבית ששומרים על הסדר</h3>
+      <ul class="plain">
+        <li><strong>שלב חדש, שיחה חדשה.</strong> כל מה שחשוב נשמר בקבצים, ולכן אפשר ועדיף לפתוח שיחה נקייה לכל שלב.</li>
+        <li><strong>הבריף קובע.</strong> רוצים לשנות כיוון באמצע? מעדכנים קודם את הבריף.</li>
+        <li><strong>שום תוצר לא יוצא בלי בדיקת איכות.</strong> דווקא כשממהרים, ובמיוחד מול הורים וקהילה.</li>
+        <li><strong>כל החלטה נרשמת עם הנימוק שלה.</strong> בעוד חצי שנה תשמחו שזה שם.</li>
+        <li><strong>סוף פרויקט = סגירת לופ.</strong> דקה של רפלקציה שהופכת כל פרויקט לדלק לבא.</li>
+        <li><strong>כל עבודה רצה בתוך מסלול.</strong> אין מסלול מתאים? אדם יבנה אחד.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>משהו נתקע?</h2>
+    <p class="lead">שלושה צעדים פותרים את רוב התקלות: לפתוח שיחה חדשה, להפעיל מחדש את התוכנה, להפעיל מחדש את המחשב. אם זה לא עזר:</p>
+    <details><summary>קלוד לא מזהה את המערכת</summary><div class="inner">כנראה שהשיחה נפתחה מתיקייה אחרת. ודאו שהתיקייה הפתוחה ב-Claude Code היא Shlomi-OS עצמה, זאת שבתוכה יושב הקובץ CLAUDE.md, ולא התיקייה שמעליה.</div></details>
+    <details><summary>אובסידיאן נפתחת ריקה</summary><div class="inner">נבחרה תיקייה שגויה. סוגרים את הכספת (Manage vaults), בוחרים שוב Open folder as vault, ומסמנים את התיקייה שבה רואים את START-HERE ישירות.</div></details>
+    <details><summary>ההתקנה בטרמינל נכשלת או שכתוב "פקודה לא מוכרת"</summary><div class="inner">קודם כול סוגרים את הטרמינל ופותחים אותו מחדש; ההתקנה נקלטת רק בחלון חדש. במק מוודאים שעובדים ב-Terminal, בווינדוס ב-PowerShell (לא CMD). ואם הטרמינל מתעקש לא לשתף פעולה, היישום של Claude Code עוקף אותו לגמרי.</div></details>
+    <details><summary>נדרש תשלום או שהחשבון לא מתחבר</summary><div class="inner">העבודה דורשת חשבון בתשלום או חשבון בצוות. אם קיבלתם הזמנה במייל, אשרו אותה קודם, ואז התחברו עם אותו מייל בדיוק.</div></details>
+    <details><summary>אדם שכח דברים או עונה מוזר</summary><div class="inner">שיחות ארוכות מאוד מאבדות חדות. פותחים שיחה חדשה: כל מה שחשוב כתוב בקבצים, ולכן שום דבר לא אובד. ואם תיקנתם אותו על אותה טעות פעמיים, כתבו לו: "תרשום את התיקון הזה בזיכרון".</div></details>
+    <div class="note" style="margin-top:18px"><strong>עדיין תקועים?</strong> פנו למי שמנהל את המערכת במחלקה, ושלחו שני דברים: צילום מסך של השגיאה וצילום של התיקייה הפתוחה. עם שניהם אפשר לעזור מהר.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Shlomi-OS · מערכת ההפעלה של מחלקת החינוך, מועצה מקומית שלומי · "חינוך עושה מקום"
+    <span class="v">גרסה 1.0 · מבוסס על הארכיטקטורה של HOTAM-OS · הליבה משותפת, הזיכרון וההתאמות שלכם בלבד</span>
+  </div>
+</footer>
+
+<script>
+function setOS(os){
+  document.querySelectorAll('.os button[data-os]').forEach(b=>b.classList.toggle('on', b.dataset.os===os));
+  ['mac','win'].forEach(o=>document.getElementById('pane-'+o).classList.toggle('on', o===os));
+}
+function setOS2(os){
+  document.querySelectorAll('.os button[data-os2]').forEach(b=>b.classList.toggle('on', b.dataset.os2===os));
+  ['mac','win'].forEach(o=>document.getElementById('pane2-'+o).classList.toggle('on', o===os));
+}
+const boxes=document.querySelectorAll('.check input');
+function refresh(){
+  let done=0;
+  boxes.forEach(b=>{ b.closest('.check').classList.toggle('done', b.checked); if(b.checked) done++; });
+  document.getElementById('bar').style.width=(done/boxes.length*100)+'%';
+  document.getElementById('ready').style.display = done===boxes.length ? 'block':'none';
+}
+boxes.forEach(b=>{
+  try{ b.checked = localStorage.getItem('shlomi-'+b.dataset.k)==='1'; }catch(e){}
+  b.addEventListener('change',()=>{ try{ localStorage.setItem('shlomi-'+b.dataset.k, b.checked?'1':'0'); }catch(e){} refresh(); });
+});
+refresh();
+</script>
+</body>
+</html>
